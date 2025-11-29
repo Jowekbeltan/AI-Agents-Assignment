@@ -1,0 +1,112 @@
+{
+    "name": "AutoParts_AI_Agents_Simulation",
+    "nodes": [
+        {
+            "parameters": {
+                "functionCode": "return [{ json: { machine_id: 'M1', vibration: Math.random()*10, temp: Math.random()*100 } }];"
+            },
+            "name": "Machine Sensor Simulation",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "functionCode": "const vibrationThreshold = 7; const tempThreshold = 80;\nconst alert = [];\nif (items[0].json.vibration > vibrationThreshold) alert.push('High vibration detected');\nif (items[0].json.temp > tempThreshold) alert.push('High temperature detected');\nreturn [{ json: { machine_id: items[0].json.machine_id, alerts: alert } }];"
+            },
+            "name": "Predictive Maintenance Alerts",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                500,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "functionCode": "const defectRate = 0.15;\nconst isDefective = Math.random() < defectRate;\nreturn [{ json: { component_id: 'C1', defective: isDefective } }];"
+            },
+            "name": "QA Component Check",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                250,
+                600
+            ]
+        },
+        {
+            "parameters": {
+                "functionCode": "if(items[0].json.defective){return [{ json: { message: `Defect detected in ${items[0].json.component_id}` } }]} else {return [{ json: { message: 'Component OK' } }]}"
+            },
+            "name": "QA Alerts",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                500,
+                600
+            ]
+        },
+        {
+            "parameters": {
+                "functionCode": "const inventoryLevel = Math.floor(Math.random() * 100);\nconst reorderThreshold = 30;\nreturn [{ json: { product: 'AutoPart', inventory: inventoryLevel, reorder: inventoryLevel < reorderThreshold } }];"
+            },
+            "name": "Supply Chain Simulation",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                250,
+                900
+            ]
+        },
+        {
+            "parameters": {
+                "functionCode": "if(items[0].json.reorder){return [{ json: { message: `Reorder triggered for ${items[0].json.product}` } }]} else {return [{ json: { message: `Inventory OK for ${items[0].json.product}` } }]}"
+            },
+            "name": "Supply Chain Alerts",
+            "type": "n8n-nodes-base.function",
+            "typeVersion": 1,
+            "position": [
+                500,
+                900
+            ]
+        }
+    ],
+    "connections": {
+        "Machine Sensor Simulation": {
+            "main": [
+                [
+                    {
+                        "node": "Predictive Maintenance Alerts",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "QA Component Check": {
+            "main": [
+                [
+                    {
+                        "node": "QA Alerts",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Supply Chain Simulation": {
+            "main": [
+                [
+                    {
+                        "node": "Supply Chain Alerts",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}
